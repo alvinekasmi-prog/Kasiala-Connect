@@ -1,0 +1,43 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [principal]
+    paths:
+      - "index.html"
+      - "page.html"
+      - "iphone.html"
+      - "icone.png"
+      - "KasialaConnect.exe"
+      - "téléchargements/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare site files
+        run: |
+          mkdir -p site
+          cp index.html page.html iphone.html icone.png KasialaConnect.exe site/ || true
+          if [ -d "téléchargements" ]; then cp -R "téléchargements" site/téléchargements; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
